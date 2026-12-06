@@ -111,7 +111,7 @@ try {
       await detail.waitFor();
     }
     await detail.getByRole('link', { name: '打开实验台' }).click();
-    await page.waitForURL(new URL('/tools/logic-lab/', base).href);
+    await page.waitForURL(url => url.origin === base.origin && url.pathname === '/tools/logic-lab/');
     assert.ok(await page.evaluate(() => {
       const header = document.querySelector('.masthead').getBoundingClientRect();
       const tools = document.querySelector('.head-actions').getBoundingClientRect();

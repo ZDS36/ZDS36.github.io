@@ -17,8 +17,9 @@ const TIMELINE = groupMoments(MOMENTS);
 const FILM_URL = '/media/sunk-cost/film.mp4?v=20261026-polished';
 const FILM_HTML_URL = '/media/sunk-cost/animation.html?v=20261026-polished';
 const FILM_POSTER = '/media/sunk-cost/poster.jpg?v=20261026-polished';
-const LOGIC_LAB_URL = '/tools/logic-lab/';
-const LOGIC_LAB_DOWNLOAD = '/downloads/logic-lab/logic-circuit-lab-beta.zip?v=guide-1';
+const LOGIC_LAB_VERSION = '20261206-large-workspaces';
+const LOGIC_LAB_URL = `/tools/logic-lab/?v=${LOGIC_LAB_VERSION}`;
+const LOGIC_LAB_DOWNLOAD = `/downloads/logic-lab/logic-circuit-lab-beta.zip?v=${LOGIC_LAB_VERSION}`;
 
 const PAGE_IDS = ['top', 'works', 'work-film', 'work-qingping', 'work-site', 'work-logic-lab', 'slices', 'about', 'contact'];
 const CHAPTERS = ['top', 'works', 'slices', 'about', 'contact'];
