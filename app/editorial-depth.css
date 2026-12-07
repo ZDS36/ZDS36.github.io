@@ -1,0 +1,835 @@
+/* Chapter-aware dual-theme atmospheric palette & layered editorial backdrop. */
+.app-shell {
+  --atmo-a: rgba(154, 196, 108, .15);
+  --atmo-b: rgba(232, 196, 152, .10);
+  --atmo-c: rgba(74, 122, 122, .13);
+}
+.app-shell[data-page="works"] {
+  --atmo-a: rgba(176, 208, 120, .14);
+  --atmo-b: rgba(224, 182, 134, .11);
+  --atmo-c: rgba(84, 120, 112, .11);
+}
+.app-shell[data-page="work-film"] {
+  --atmo-a: rgba(232, 184, 130, .16);
+  --atmo-b: rgba(164, 114, 72, .11);
+  --atmo-c: rgba(110, 134, 92, .08);
+}
+.app-shell[data-page="work-qingping"] {
+  --atmo-a: rgba(132, 192, 156, .16);
+  --atmo-b: rgba(186, 210, 152, .10);
+  --atmo-c: rgba(68, 118, 108, .12);
+}
+.app-shell[data-page="work-logic-lab"] {
+  --atmo-a: rgba(114, 180, 188, .15);
+  --atmo-b: rgba(156, 194, 136, .09);
+  --atmo-c: rgba(66, 106, 122, .13);
+}
+.app-shell[data-page="slices"] {
+  --atmo-a: rgba(218, 190, 132, .13);
+  --atmo-b: rgba(142, 178, 108, .13);
+  --atmo-c: rgba(102, 124, 96, .10);
+}
+.app-shell[data-page="about"] {
+  --atmo-a: rgba(144, 184, 122, .14);
+  --atmo-b: rgba(218, 224, 202, .08);
+  --atmo-c: rgba(82, 116, 104, .11);
+}
+.app-shell[data-page="contact"] {
+  --atmo-a: rgba(228, 186, 142, .14);
+  --atmo-b: rgba(154, 194, 118, .11);
+  --atmo-c: rgba(94, 118, 102, .10);
+}
+
+:root[data-theme="light"] .app-shell {
+  --atmo-a: rgba(226, 200, 152, .34);
+  --atmo-b: rgba(164, 190, 138, .26);
+  --atmo-c: rgba(176, 198, 196, .20);
+}
+:root[data-theme="light"] .app-shell[data-page="works"] {
+  --atmo-a: rgba(218, 196, 154, .32);
+  --atmo-b: rgba(152, 182, 132, .25);
+  --atmo-c: rgba(174, 196, 194, .22);
+}
+:root[data-theme="light"] .app-shell[data-page="work-film"] {
+  --atmo-a: rgba(228, 194, 146, .38);
+  --atmo-b: rgba(196, 178, 140, .24);
+  --atmo-c: rgba(176, 188, 166, .16);
+}
+:root[data-theme="light"] .app-shell[data-page="work-qingping"] {
+  --atmo-a: rgba(170, 206, 178, .34);
+  --atmo-b: rgba(218, 206, 166, .26);
+  --atmo-c: rgba(164, 196, 190, .20);
+}
+:root[data-theme="light"] .app-shell[data-page="work-logic-lab"] {
+  --atmo-a: rgba(164, 202, 206, .34);
+  --atmo-b: rgba(186, 204, 166, .22);
+  --atmo-c: rgba(218, 202, 172, .20);
+}
+:root[data-theme="light"] .app-shell[data-page="slices"] {
+  --atmo-a: rgba(228, 204, 156, .35);
+  --atmo-b: rgba(168, 194, 144, .24);
+  --atmo-c: rgba(186, 196, 178, .20);
+}
+:root[data-theme="light"] .app-shell[data-page="about"] {
+  --atmo-a: rgba(176, 200, 154, .30);
+  --atmo-b: rgba(226, 212, 182, .28);
+  --atmo-c: rgba(178, 198, 192, .18);
+}
+:root[data-theme="light"] .app-shell[data-page="contact"] {
+  --atmo-a: rgba(232, 198, 158, .35);
+  --atmo-b: rgba(174, 196, 150, .24);
+  --atmo-c: rgba(184, 196, 188, .18);
+}
+
+.ambient__mesh {
+  position: absolute;
+  inset: -14%;
+  pointer-events: none;
+  background:
+    radial-gradient(54% 48% at 16% 14%, var(--atmo-a), transparent 72%),
+    radial-gradient(48% 52% at 86% 24%, var(--atmo-b), transparent 74%),
+    radial-gradient(58% 46% at 52% 92%, var(--atmo-c), transparent 75%);
+  translate: 0 calc(var(--depth, 0px) * .18);
+  will-change: transform;
+  animation: ambient-breathe 26s ease-in-out infinite alternate;
+  transition: opacity 700ms ease;
+}
+
+.theme-reveal .ambient__mesh {
+  transition: none;
+}
+
+@keyframes ambient-breathe {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.8%, 1.5%, 0) scale(1.035);
+  }
+}
+
+.ambient__beam {
+  position: absolute;
+  inset: -12% -8%;
+  pointer-events: none;
+  background: linear-gradient(
+    122deg,
+    transparent 18%,
+    rgba(244, 240, 224, .048) 38%,
+    rgba(244, 240, 224, .018) 52%,
+    transparent 68%
+  );
+  -webkit-mask-image: radial-gradient(ellipse 80% 72% at 56% 36%, #000 18%, transparent 82%);
+  mask-image: radial-gradient(ellipse 80% 72% at 56% 36%, #000 18%, transparent 82%);
+}
+
+:root[data-theme="light"] .ambient__beam {
+  background: linear-gradient(
+    122deg,
+    transparent 18%,
+    rgba(255, 252, 240, .52) 38%,
+    rgba(255, 252, 240, .18) 54%,
+    transparent 70%
+  );
+}
+
+.ambient__dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--accent) 13%, transparent) 1px, transparent 1.25px);
+  background-size: 28px 28px;
+  translate: 0 calc(var(--depth, 0px) * .28);
+  -webkit-mask-image: radial-gradient(ellipse 58% 58% at 86% 24%, #000 12%, rgba(0, 0, 0, .42) 52%, transparent 84%);
+  mask-image: radial-gradient(ellipse 58% 58% at 86% 24%, #000 12%, rgba(0, 0, 0, .42) 52%, transparent 84%);
+}
+
+:root[data-theme="light"] .ambient__dots {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1.25px);
+}
+
+.app-shell:has(.work-detail, .film-detail) .ambient__dots {
+  opacity: .55;
+}
+
+.ambient__frame {
+  position: absolute;
+  inset: 0;
+  width: min(94rem, 100%);
+  margin-inline: auto;
+  border-inline: 1px solid color-mix(in srgb, var(--line) 42%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ambient__frame i {
+  position: absolute;
+  top: clamp(2.5rem, 6vh, 4.5rem);
+  width: 11px;
+  height: 11px;
+  opacity: .55;
+}
+
+.ambient__frame i:first-child {
+  left: -26px;
+}
+
+.ambient__frame i:last-child {
+  right: -26px;
+}
+
+.ambient__frame i::before,
+.ambient__frame i::after {
+  content: "";
+  position: absolute;
+  background: color-mix(in srgb, var(--accent) 52%, var(--line));
+}
+
+.ambient__frame i::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+.ambient__frame i::after {
+  left: 0;
+  top: 5px;
+  width: 11px;
+  height: 1px;
+}
+
+@media (min-width: 1440px) {
+  .ambient__frame {
+    opacity: 1;
+  }
+}
+
+.ambient__astrolabe {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  color: var(--accent);
+  opacity: .72;
+  will-change: transform;
+  animation: ambient-astro-spin 120s linear infinite;
+}
+
+:root[data-theme="light"] .ambient__astrolabe {
+  opacity: .68;
+}
+
+@keyframes ambient-astro-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ambient__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 84% 80% at 50% 45%, transparent 56%, rgba(8, 11, 7, .42) 100%);
+}
+
+:root[data-theme="light"] .ambient__vignette {
+  background: radial-gradient(ellipse 86% 82% at 50% 45%, transparent 58%, rgba(176, 166, 142, .22) 100%);
+}
+
+.ambient.is-paused .ambient__mesh,
+.ambient.is-paused .ambient__astrolabe,
+.app-shell:has(.film-player) .ambient__mesh,
+.app-shell:has(.film-player) .ambient__astrolabe {
+  animation-play-state: paused;
+}
+
+/* Subtle editorial paper micro-stipple rendered inside .ambient; zero runtime SVG filter cost. */
+.ambient__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23ffffff'%3E%3Crect x='5' y='7' width='1' height='1' opacity='.55'/%3E%3Crect x='19' y='3' width='1' height='1' opacity='.35'/%3E%3Crect x='33' y='13' width='1' height='1' opacity='.65'/%3E%3Crect x='49' y='9' width='1' height='1' opacity='.4'/%3E%3Crect x='11' y='23' width='1' height='1' opacity='.45'/%3E%3Crect x='27' y='29' width='1' height='1' opacity='.55'/%3E%3Crect x='43' y='21' width='1' height='1' opacity='.35'/%3E%3Crect x='59' y='27' width='1' height='1' opacity='.6'/%3E%3Crect x='3' y='41' width='1' height='1' opacity='.5'/%3E%3Crect x='21' y='47' width='1' height='1' opacity='.4'/%3E%3Crect x='37' y='39' width='1' height='1' opacity='.6'/%3E%3Crect x='53' y='45' width='1' height='1' opacity='.35'/%3E%3Crect x='15' y='57' width='1' height='1' opacity='.55'/%3E%3Crect x='31' y='59' width='1' height='1' opacity='.45'/%3E%3Crect x='47' y='55' width='1' height='1' opacity='.5'/%3E%3Crect x='61' y='61' width='1' height='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+:root[data-theme="light"] .ambient__grain {
+  opacity: .038;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%2322291d'%3E%3Crect x='5' y='7' width='1' height='1' opacity='.55'/%3E%3Crect x='19' y='3' width='1' height='1' opacity='.35'/%3E%3Crect x='33' y='13' width='1' height='1' opacity='.65'/%3E%3Crect x='49' y='9' width='1' height='1' opacity='.4'/%3E%3Crect x='11' y='23' width='1' height='1' opacity='.45'/%3E%3Crect x='27' y='29' width='1' height='1' opacity='.55'/%3E%3Crect x='43' y='21' width='1' height='1' opacity='.35'/%3E%3Crect x='59' y='27' width='1' height='1' opacity='.6'/%3E%3Crect x='3' y='41' width='1' height='1' opacity='.5'/%3E%3Crect x='21' y='47' width='1' height='1' opacity='.4'/%3E%3Crect x='37' y='39' width='1' height='1' opacity='.6'/%3E%3Crect x='53' y='45' width='1' height='1' opacity='.35'/%3E%3Crect x='15' y='57' width='1' height='1' opacity='.55'/%3E%3Crect x='31' y='59' width='1' height='1' opacity='.45'/%3E%3Crect x='47' y='55' width='1' height='1' opacity='.5'/%3E%3Crect x='61' y='61' width='1' height='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Top seam veil inside .ink-stage; bottom edge uses non-blurring fade so text stays sharp. */
+.stage-veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.stage-veil--top {
+  top: 0;
+  height: 1.25rem;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 40%, transparent), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
+}
+
+.stage-veil--bottom {
+  bottom: 0;
+  height: 1rem;
+  background: linear-gradient(to top, color-mix(in srgb, var(--ink) 16%, transparent), transparent);
+}
+
+.ink-stage[data-scrolled="true"] .stage-veil--top,
+.ink-stage[data-can-scroll-more="true"] .stage-veil--bottom {
+  opacity: 1;
+}
+
+.app-shell:has(.work-detail, .film-detail) .stage-veil--bottom {
+  opacity: 0;
+}
+
+.ink-stage.ink-nav .stage-veil,
+.app-shell:has(.photo-viewer[open]) .stage-veil,
+.app-shell:has(.paper-tear) .stage-veil,
+.app-shell:has(.paper-shred-layer) .stage-veil {
+  opacity: 0;
+}
+
+/* Depth-of-field scene pull-focus: operates strictly on children of [data-view]. */
+.view.is-depth-reveal > * {
+  animation: depth-emerge 600ms cubic-bezier(.18, .78, .26, 1) both;
+  transform-origin: 50% 35%;
+}
+
+.view.is-depth-reveal > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.view.is-depth-reveal > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+@keyframes depth-emerge {
+  from {
+    opacity: .84;
+    transform: scale(.972) translateY(10px);
+    filter: blur(5.5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+.view.is-work-arriving[data-depth="in"] {
+  --work-scale: .958;
+  --work-y: 16px;
+  --work-blur: 6.5px;
+}
+
+.view.is-work-arriving[data-depth="out"] {
+  --work-scale: 1.028;
+  --work-y: -8px;
+  --work-blur: 5.5px;
+}
+
+.view.is-work-arriving[data-depth="peer"] {
+  --work-scale: .976;
+  --work-y: 12px;
+  --work-blur: 5px;
+}
+
+.view.is-work-arriving > :nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.view.is-work-arriving > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
+/* ── Depth-of-Field Focal-Plane Separation during shared cover flight ── */
+.ambient,
+.site-main .home__intro,
+.site-main .home__status,
+.site-main .home__foot,
+.site-main .work-detail__hero > div:not(.work-visual),
+.site-main .work-detail__body,
+.site-main .film-heading,
+.site-main .film-alternatives,
+.site-main .works-page .page-heading,
+.site-main .work-card:not(:has(.work-visual--hidden)) {
+  transition: filter 280ms cubic-bezier(.22, .8, .24, 1),
+    opacity 280ms cubic-bezier(.22, .8, .24, 1);
+}
+
+.app-shell.is-focal-flight .ambient {
+  filter: blur(5px) brightness(.94);
+}
+
+.app-shell.is-focal-flight .site-main .home__intro,
+.app-shell.is-focal-flight .site-main .home__status,
+.app-shell.is-focal-flight .site-main .home__foot,
+.app-shell.is-focal-flight .site-main .work-detail__hero > div:not(.work-visual),
+.app-shell.is-focal-flight .site-main .work-detail__body,
+.app-shell.is-focal-flight .site-main .film-heading,
+.app-shell.is-focal-flight .site-main .film-alternatives,
+.app-shell.is-focal-flight .site-main .works-page .page-heading,
+.app-shell.is-focal-flight .site-main .work-card:not(:has(.work-visual--hidden)) {
+  filter: blur(2.4px);
+  opacity: .78;
+}
+
+/* ── Optical Focus Word-Pair on "Between States." (spatial leaf parallax handled in JS) ── */
+@media (hover: hover) and (pointer: fine) {
+  /* ── Optical Focus Word-Pair on "Between States." ── */
+  .home__title-word {
+    display: inline-block;
+    transition: opacity 260ms cubic-bezier(.22, .8, .24, 1),
+      filter 260ms cubic-bezier(.22, .8, .24, 1),
+      transform 260ms cubic-bezier(.22, .8, .24, 1);
+  }
+
+  .home__title-word:hover {
+    transform: translateY(-2px);
+  }
+
+  .home__title:has(.home__title-word:hover) .home__title-word:not(:hover) {
+    opacity: .46;
+    filter: blur(2.5px);
+    transform: scale(.986);
+  }
+}
+
+/* ── Chapter Heading Clip-Reveal & Optical Focus Arrival ── */
+.view:is(.is-arriving, .is-depth-reveal, .is-tab-arriving) .page-heading h1 {
+  animation: heading-clip-focus 480ms cubic-bezier(.2, .8, .26, 1) both;
+}
+
+.view:is(.is-arriving, .is-depth-reveal, .is-tab-arriving) .page-heading__intro {
+  animation: heading-clip-focus 520ms cubic-bezier(.2, .8, .26, 1) 70ms both;
+}
+
+@keyframes heading-clip-focus {
+  from {
+    opacity: .65;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+/* ── Kinetic Text Roll on Core CTAs ── */
+.kinetic-roll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.kinetic-roll__primary,
+.kinetic-roll__echo {
+  grid-area: 1 / 1;
+  transition: transform 360ms cubic-bezier(.22, 1, .36, 1),
+    opacity 320ms ease;
+}
+
+.kinetic-roll__echo {
+  transform: translateY(115%);
+  opacity: .2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.contact-button, .arrow-link, .film-html-link, .app-download__button, .logic-detail__download, .private-message__submit:not(:disabled), .next-work):is(:hover, :focus-visible) .kinetic-roll__primary {
+    transform: translateY(-115%);
+    opacity: .2;
+  }
+
+  :is(.contact-button, .arrow-link, .film-html-link, .app-download__button, .logic-detail__download, .private-message__submit:not(:disabled), .next-work):is(:hover, :focus-visible) .kinetic-roll__echo {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Optical specular highlight sheen and subtle 3D micro-tilt on focal cards. */
+.featured-work,
+.work-card,
+.contact-panel > a {
+  position: relative;
+  overflow: hidden;
+}
+
+.featured-work::after,
+.work-card::after,
+.contact-panel > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 13%, transparent),
+    transparent 62%
+  );
+  transition: opacity 280ms ease;
+}
+
+:root[data-theme="light"] .featured-work::after,
+:root[data-theme="light"] .work-card::after {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 9%, transparent),
+    transparent 62%
+  );
+}
+
+.contact-panel > a::after {
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 62%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .featured-work:hover::after,
+  .work-card:hover::after,
+  .contact-panel > a:hover::after {
+    opacity: 1;
+  }
+
+  .featured-work:hover,
+  .work-card:hover {
+    transform: perspective(1000px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateY(-3px);
+  }
+
+  /* MOTDES True Focus: softly recede sibling cards while inspecting one work. */
+  .works-grid .work-card {
+    transition: transform 240ms cubic-bezier(.22, .8, .24, 1),
+      border-color 220ms ease,
+      box-shadow 260ms ease,
+      opacity 280ms ease,
+      filter 280ms ease;
+  }
+
+  .works-grid:has(.work-card:hover) .work-card:not(:hover) {
+    opacity: .68;
+    transform: scale(.992);
+  }
+}
+
+/* Magnetic tactile spring controls */
+.arrow-link,
+.contact-button,
+.app-download__button,
+.private-message__submit,
+.film-html-link {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition: translate 340ms cubic-bezier(.22, 1.28, .36, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    transform 180ms ease;
+}
+
+.arrow-link:active,
+.app-download__button:active,
+.private-message__submit:active,
+.film-html-link:active {
+  transform: scale(.965);
+}
+
+/* MOTDES Line-Sidebar proximity ruler on 年轮 timeline index (borderless ticks) */
+.moments-profile .timeline-index button {
+  position: relative;
+  border: 0;
+  border-radius: .38rem;
+  padding-inline: 1.05rem .65rem;
+  background: transparent;
+  color: var(--muted);
+  translate: calc(var(--prox, 0) * 6px) 0;
+  transition: translate 160ms cubic-bezier(.2, .8, .2, 1),
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.moments-profile .timeline-index button::before {
+  content: "";
+  position: absolute;
+  left: .25rem;
+  top: 50%;
+  width: calc(.42rem + var(--prox, 0) * .45rem);
+  height: 1.5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--accent) calc(38% + var(--prox, 0) * 62%), var(--line));
+  transform: translateY(-50%);
+  transition: width 160ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease;
+}
+
+.moments-profile .timeline-index button[data-active="true"] {
+  color: var(--accent);
+  font-weight: 500;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+
+.moments-profile .timeline-index button[data-active="true"]::before {
+  width: 1rem;
+  height: 2px;
+  background: var(--accent);
+}
+
+:root[data-theme="light"] .moments-profile .timeline-index button[data-active="true"] {
+  color: var(--accent);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.moments-profile .timeline-index button:hover {
+  color: var(--paper);
+  background: color-mix(in srgb, var(--paper) 6%, transparent);
+  border-color: transparent;
+}
+
+.moments-profile .timeline-index button[data-active="true"]:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.moment-photos button > span {
+  transition: transform 240ms cubic-bezier(.22, .8, .24, 1);
+}
+
+/* ── 「年轮」Active Node Breathing Concentric Halo ── */
+.moment::after {
+  content: "";
+  position: absolute;
+  top: 1.9rem;
+  left: -2rem;
+  width: .7rem;
+  height: .7rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1);
+}
+
+.moment[data-active="true"]::before {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.moment[data-active="true"]::after {
+  animation: ring-breathe 2.8s ease-out infinite;
+}
+
+.moment[data-active="true"] .moment-card {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+}
+
+.app-shell:has(.photo-viewer[open]) .moment[data-active="true"]::after {
+  animation-play-state: paused;
+}
+
+@keyframes ring-breathe {
+  0% {
+    opacity: .6;
+    transform: scale(1);
+  }
+  70%, 100% {
+    opacity: 0;
+    transform: scale(2.25);
+  }
+}
+
+@media (max-width: 600px) {
+  .moment::after {
+    top: 1.7rem;
+    left: -2rem;
+  }
+}
+
+/* ── Detail, About & Contact Tactile Elevations ── */
+.film-story blockquote,
+.work-detail__body blockquote {
+  border-left: 2px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  padding-left: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+.app-features article {
+  position: relative;
+  padding-top: 1.15rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  transition: border-color 240ms ease;
+}
+
+.app-features article:hover {
+  border-top-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.work-detail__body dl div,
+.about-facts > div {
+  border-radius: .35rem;
+  padding-inline: .55rem;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.work-detail__body dl div:hover,
+.about-facts > div:hover {
+  background: color-mix(in srgb, var(--accent) 4.5%, transparent);
+}
+
+.about-layout__image img {
+  transition: transform 520ms cubic-bezier(.22, .8, .24, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-layout__image:hover img {
+    transform: scale(1.025);
+  }
+}
+
+/* Below-the-fold optical scroll pull-focus */
+.is-scroll-pending {
+  opacity: .74;
+  filter: blur(1.8px);
+  transform: translateY(10px) scale(.994);
+}
+
+.is-scroll-revealed {
+  opacity: 1;
+  filter: blur(0px);
+  transform: none;
+  transition: opacity 380ms cubic-bezier(.2, .8, .25, 1),
+    filter 380ms cubic-bezier(.2, .8, .25, 1),
+    transform 420ms cubic-bezier(.2, .8, .25, 1);
+}
+
+/* Optical focus entrance for 年轮 photo lightbox */
+.photo-viewer::backdrop {
+  background: color-mix(in srgb, #080b08 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+
+:root[data-theme="light"] .photo-viewer::backdrop {
+  background: rgba(24, 30, 20, .72);
+}
+
+.photo-viewer[open] {
+  animation: viewer-focus-in 340ms cubic-bezier(.18, .82, .26, 1) both;
+}
+
+@keyframes viewer-focus-in {
+  from {
+    opacity: 0;
+    transform: scale(.94) translateY(10px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient__mesh,
+  .ambient__beam,
+  .ambient__dots,
+  .ambient__astrolabe {
+    animation: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+
+  .app-shell.is-focal-flight *,
+  .home__intro,
+  .home .featured-work,
+  .ambient__word,
+  .brand__symbol,
+  .home__title-dot,
+  .home__title-word,
+  .kinetic-roll__primary,
+  .kinetic-roll__echo,
+  .moment::after,
+  .about-layout__image img,
+  .view .page-heading h1,
+  .view .page-heading__intro {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+
+  .moment::after {
+    display: none;
+  }
+
+  .home__title:has(.home__title-word:hover) .home__title-word:not(:hover) {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .stage-veil {
+    display: none;
+  }
+
+  .is-scroll-pending,
+  .is-scroll-revealed {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+
+  .featured-work::after,
+  .work-card::after,
+  .contact-panel > a::after {
+    display: none;
+  }
+
+  .featured-work:hover,
+  .work-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .works-grid:has(.work-card:hover) .work-card:not(:hover) {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .arrow-link,
+  .contact-button,
+  .app-download__button,
+  .private-message__submit,
+  .film-html-link,
+  .moments-profile .timeline-index button {
+    translate: none;
+    transition: none;
+  }
+}

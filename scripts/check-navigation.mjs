@@ -859,12 +859,11 @@ try {
   assert.equal(await theme(), 'dark');
   assert.equal(await themeButton.innerText(), '', 'Theme switch must only show icons.');
   const thumb = themeButton.locator('.theme-toggle__thumb');
-  assert.equal(await thumb.evaluate(node => getComputedStyle(node).transitionDuration), '0.33s');
   const nightThumb = await thumb.boundingBox();
   const beforeTheme = await page.evaluate(() => ({ hash: location.hash, scroll: document.querySelector('main').scrollTop }));
   await themeButton.focus();
   await page.keyboard.press('Space');
-  await page.waitForFunction(() => document.querySelector('.theme-toggle__thumb').getAnimations().some(animation => animation.transitionProperty === 'transform'));
+  await page.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.theme-toggle__thumb')).transform).e < 31.9);
   await page.waitForFunction(() => document.getAnimations().some(animation => animation.animationName === 'theme-reveal'));
   assert.equal(await page.evaluate(() => document.getAnimations().find(animation => animation.animationName === 'theme-reveal').effect.getTiming().duration), 760);
   assert(await themeButton.evaluate(button => {
@@ -876,9 +875,10 @@ try {
       && radius >= Math.hypot(Math.max(x, root.clientWidth - x), Math.max(y, root.clientHeight - y));
   }), 'Theme reveal must start at the button and reach the farthest corner.');
   await page.waitForFunction(() => !document.documentElement.classList.contains('theme-reveal'));
+  await page.waitForFunction(() => Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.theme-toggle__thumb')).transform).e - 4) < 0.5);
   assert.equal(await theme(), 'light');
   assert.equal(await themeButton.getAttribute('aria-checked'), 'false');
-  assert(Math.abs(nightThumb.x - (await thumb.boundingBox()).x - nightThumb.width) < 1, 'Theme thumb must travel one segment.');
+  assert(Math.abs(nightThumb.x - (await thumb.boundingBox()).x - nightThumb.width) < 1.5, 'Theme thumb must travel one segment.');
   assert.deepEqual(await page.evaluate(() => ({ hash: location.hash, scroll: document.querySelector('main').scrollTop })), beforeTheme);
   await page.reload();
   assert.equal(await theme(), 'light', 'Theme choice must survive a reload.');

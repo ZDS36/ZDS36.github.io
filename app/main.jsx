@@ -2,7 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
+import './editorial-depth.css';
 import { pickNavigationTransition, prepareNavigationTransitions } from './navigation-transitions.js';
+import { attachEditorialMotion, observeScrollReveals, syncActiveTimelineMonth } from './editorial-motion.js';
 import { captureLogicPreview, playLogicPreview } from './logic-preview-transition.js';
 import { playNavigationSound, unlockNavigationAudio } from './navigation-audio.js';
 import avatarUrl from './avatar.jpg';
@@ -12,6 +14,9 @@ import { groupMoments } from './timeline.js';
 import PrivateMessage from './PrivateMessage.jsx';
 import PixelWeather from './PixelWeather.jsx';
 import SiteCounter, { countHomeClick, startSiteCounter } from './SiteCounter.jsx';
+import SwarmCursor from './SwarmCursor.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
+import BrandArrival from './BrandArrival.jsx';
 
 const TIMELINE = groupMoments(MOMENTS);
 const FILM_URL = '/media/sunk-cost/film.mp4?v=20261026-polished';
@@ -102,23 +107,60 @@ function AmbientLight() {
 
   useEffect(() => {
     const ambient = ambientRef.current;
+    const auroras = [...ambient.querySelectorAll('.aurora')];
     const syncVisibility = () => {
       ambient.classList.toggle('is-paused', document.hidden);
     };
     const pointerMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let frameId = 0;
+    let latestX = 0;
+    let latestY = 0;
+    let appliedX = -9999;
+    let appliedY = -9999;
+    let following = false;
+
+    const flushPointer = () => {
+      frameId = 0;
+      if (!pointerMotion.matches) return;
+      if (Math.abs(latestX - appliedX) < 1.5 && Math.abs(latestY - appliedY) < 1.5) return;
+      appliedX = latestX;
+      appliedY = latestY;
+      const px = `${latestX}px`;
+      const py = `${latestY}px`;
+      for (const aurora of auroras) {
+        aurora.style.setProperty('--pointer-x', px);
+        aurora.style.setProperty('--pointer-y', py);
+      }
+      if (!following) {
+        following = true;
+        ambient.classList.add('is-following');
+      }
+    };
+
     const followPointer = (event) => {
       if (!pointerMotion.matches || event.pointerType !== 'mouse') return;
-      ambient.style.setProperty('--pointer-x', `${event.clientX}px`);
-      ambient.style.setProperty('--pointer-y', `${event.clientY}px`);
-      ambient.classList.add('is-following');
+      latestX = event.clientX;
+      latestY = event.clientY;
+      if (!frameId) frameId = requestAnimationFrame(flushPointer);
     };
-    const resetPointer = () => ambient.classList.remove('is-following');
+
+    const resetPointer = () => {
+      if (frameId) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+      following = false;
+      appliedX = -9999;
+      appliedY = -9999;
+      ambient.classList.remove('is-following');
+    };
 
     syncVisibility();
     document.addEventListener('visibilitychange', syncVisibility);
     window.addEventListener('pointermove', followPointer, { passive: true });
     pointerMotion.addEventListener('change', resetPointer);
     return () => {
+      if (frameId) cancelAnimationFrame(frameId);
       document.removeEventListener('visibilitychange', syncVisibility);
       window.removeEventListener('pointermove', followPointer);
       pointerMotion.removeEventListener('change', resetPointer);
@@ -127,70 +169,39 @@ function AmbientLight() {
 
   return (
     <div ref={ambientRef} className="ambient" aria-hidden="true">
+      <span className="ambient__mesh" />
+      <span className="ambient__beam" />
       <span className="aurora aurora--blue" />
       <span className="aurora aurora--violet" />
-      <span className="ambient__orbit" />
+      <span className="ambient__dots" />
       <span className="ambient__grid" />
+      <span className="ambient__frame"><i /><i /></span>
+      <span className="ambient__orbit">
+        <svg className="ambient__astrolabe" viewBox="0 0 600 600" fill="none">
+          <circle cx="300" cy="300" r="248" stroke="currentColor" strokeOpacity=".22" strokeDasharray="3 11" />
+          <circle cx="300" cy="300" r="196" stroke="currentColor" strokeOpacity=".15" />
+          <circle cx="300" cy="300" r="124" stroke="currentColor" strokeOpacity=".18" strokeDasharray="1 8" />
+          <line x1="300" y1="38" x2="300" y2="62" stroke="currentColor" strokeOpacity=".34" />
+          <line x1="300" y1="538" x2="300" y2="562" stroke="currentColor" strokeOpacity=".34" />
+          <line x1="38" y1="300" x2="62" y2="300" stroke="currentColor" strokeOpacity=".34" />
+          <line x1="538" y1="300" x2="562" y2="300" stroke="currentColor" strokeOpacity=".34" />
+          <circle cx="475" cy="125" r="3" fill="currentColor" fillOpacity=".48" />
+          <circle cx="161" cy="439" r="2.2" fill="currentColor" fillOpacity=".36" />
+        </svg>
+      </span>
       <span className="ambient__word">BETWEEN<br />STATES</span>
+      <span className="ambient__vignette" />
+      <span className="ambient__grain" />
     </div>
   );
 }
 
-function ThemeToggle() {
-  const root = document.documentElement;
-  const [dark, setDark] = useState(() => root.dataset.theme !== 'light');
-  const transitionRef = useRef(null);
-
-  const toggle = (event) => {
-    const theme = dark ? 'light' : 'dark';
-    transitionRef.current?.skipTransition();
-    transitionRef.current = null;
-    flushSync(() => setDark(!dark));
-
-    const apply = () => {
-      root.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--ink').trim();
-      try { localStorage.setItem('between-states-theme', theme); } catch { /* Storage may be blocked. */ }
-    };
-    if (root.dataset.theme === theme || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root.classList.remove('theme-reveal');
-      apply();
-      return;
-    }
-
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const radius = Math.hypot(Math.max(x, root.clientWidth - x), Math.max(y, root.clientHeight - y));
-    root.style.setProperty('--theme-origin', `${x}px ${y}px`);
-    root.style.setProperty('--theme-radius', `${Math.ceil(radius)}px`);
-    root.classList.add('theme-reveal');
-
-    const animation = document.startViewTransition(() => {
-      if (transitionRef.current === animation) apply();
-    });
-    transitionRef.current = animation;
-    animation.ready.catch(() => {});
-    const finish = () => {
-      if (transitionRef.current !== animation) return;
-      root.classList.remove('theme-reveal');
-      transitionRef.current = null;
-    };
-    animation.finished.then(finish, finish);
-  };
-
+function KineticLabel({ children }) {
   return (
-    <button className="theme-toggle" type="button" role="switch" onClick={toggle}
-      aria-label="夜晚模式" aria-checked={dark}>
-      <span className="theme-toggle__thumb" aria-hidden="true" />
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-      </svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20.6 15.3A8.6 8.6 0 0 1 8.7 3.4a8.7 8.7 0 1 0 11.9 11.9Z" />
-      </svg>
-    </button>
+    <span className="kinetic-roll">
+      <span className="kinetic-roll__primary">{children}</span>
+      <span className="kinetic-roll__echo" aria-hidden="true">{children}</span>
+    </span>
   );
 }
 
@@ -239,7 +250,7 @@ function SiteHeader({ page }) {
       <div className="header-actions">
         <ThemeToggle />
         <a className="contact-button" href="#contact" aria-current={page === 'contact' ? 'page' : undefined}>
-          <span>联系我</span>
+          <KineticLabel>联系我</KineticLabel>
           <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -250,7 +261,7 @@ function SiteHeader({ page }) {
 function ArrowLink({ href, children, className = '', trackHomeClick }) {
   return (
     <a className={`arrow-link ${className}`.trim()} href={href} data-home-click={trackHomeClick ? '' : undefined}>
-      <span>{children}</span>
+      <KineticLabel>{children}</KineticLabel>
       <span className="arrow-link__icon" aria-hidden="true">↗</span>
     </a>
   );
@@ -283,7 +294,7 @@ function Hero({ sharedEntering, isHomeActive }) {
       <div className="home__intro">
         <p className="page-kicker"><span>00 —</span> 张刀宋的个人档案</p>
 
-        <h1 className="home__title" id="hero-title" tabIndex="-1" aria-label="未定态 Between States">Between<br /><em>States.</em><svg className="home__title-dot" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2v28M2 16h28M6.1 6.1l19.8 19.8M6.1 25.9L25.9 6.1" stroke="currentColor" strokeWidth="1.5" /></svg></h1>
+        <h1 className="home__title" id="hero-title" tabIndex="-1" aria-label="未定态 Between States"><span className="home__title-word">Between</span><br /><em className="home__title-word">States.</em><svg className="home__title-dot" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2v28M2 16h28M6.1 6.1l19.8 19.8M6.1 25.9L25.9 6.1" stroke="currentColor" strokeWidth="1.5" /></svg></h1>
 
         <div className="home__identity">
           <div className="home__portrait">
@@ -399,7 +410,7 @@ function WorkDetail({ work, nextWork, backPage, sharedEntering }) {
 
       <a className="next-work" href={`#${nextWork.id}`}>
         <span>NEXT PROJECT / {nextWork.number}</span>
-        <strong>{nextWork.title}</strong>
+        <strong><KineticLabel>{nextWork.title}</KineticLabel></strong>
         <i aria-hidden="true">→</i>
       </a>
     </section>
@@ -417,8 +428,8 @@ function LogicLabDetail({ backPage, sharedEntering }) {
           <h1 tabIndex="-1">{work.title}</h1>
           <p className="logic-detail__intro">{work.summary}</p>
           <div className="logic-detail__actions">
-            <a className="app-download__button" href={LOGIC_LAB_URL}>打开实验台 <span aria-hidden="true">↗</span></a>
-            <a className="logic-detail__download" href={LOGIC_LAB_DOWNLOAD} download>下载离线版 <span aria-hidden="true">↓</span></a>
+            <a className="app-download__button" href={LOGIC_LAB_URL}><KineticLabel>打开实验台</KineticLabel> <span aria-hidden="true">↗</span></a>
+            <a className="logic-detail__download" href={LOGIC_LAB_DOWNLOAD} download><KineticLabel>下载离线版</KineticLabel> <span aria-hidden="true">↓</span></a>
           </div>
           <p className="logic-detail__note">ZIP 约 1 MB。解压后双击「数字电路实验台.html」，包内的「先读我.txt」有打开方式和教程入口。</p>
         </div>
@@ -437,6 +448,7 @@ function LogicLabDetail({ backPage, sharedEntering }) {
           <li><h3>保存自己的实验</h3><p>新建工作区后，草稿会自动保存到当前浏览器。在线版和离线版之间，可以用「导出项目」和「导入项目」迁移。</p></li>
         </ol>
       </section>
+      <a className="next-work" href="#work-film"><span>NEXT PROJECT / 01</span><strong><KineticLabel>沉没成本</KineticLabel></strong><i aria-hidden="true">→</i></a>
     </section>
   );
 }
@@ -463,7 +475,7 @@ function SoftwareDetail({ backPage, sharedEntering }) {
           <p className="app-compatibility">Android 8.0 及以上 · 加强跳过需 Android 13 及以上 · 无需电脑</p>
         </div>
         <div className="app-download__action">
-          <a className="app-download__button" href="/downloads/zhangdaosong/ZhangDaoSongJinghua-0.2.3.apk" download="ZhangDaoSongJinghua-0.2.3.apk">下载安卓安装包 <span aria-hidden="true">↓</span></a>
+          <a className="app-download__button" href="/downloads/zhangdaosong/ZhangDaoSongJinghua-0.2.3.apk" download="ZhangDaoSongJinghua-0.2.3.apk"><KineticLabel>下载安卓安装包</KineticLabel> <span aria-hidden="true">↓</span></a>
           <p>v0.2.3 · APK · 约 54 KB<br />已有旧版？直接覆盖安装，保留设置与次数。</p>
           <a className="text-link" href="/downloads/zhangdaosong/quick-start.txt" download>下载文字使用说明 <span aria-hidden="true">↓</span></a>
         </div>
@@ -490,7 +502,7 @@ function SoftwareDetail({ backPage, sharedEntering }) {
         <p>无障碍与厂商开机自启必须由本人在系统页面开启。开机自启显示的是用户的手动确认，软件无法核验厂商开关。分身、工作空间、后台清理和不同机型可能影响效果；Android 13 以下使用普通跳过。</p>
         <details><summary>核对安装包 SHA-256</summary><code>c1cef88c9a37fa758f188a023e11a512b2abe2df77c22f96096a6a45a3cc3253</code></details>
       </aside>
-      <a className="next-work" href="#work-site"><span>NEXT PROJECT / 03</span><strong>未定态 · 个人网站</strong><i aria-hidden="true">→</i></a>
+      <a className="next-work" href="#work-site"><span>NEXT PROJECT / 03</span><strong><KineticLabel>未定态 · 个人网站</KineticLabel></strong><i aria-hidden="true">→</i></a>
     </section>
   );
 }
@@ -523,7 +535,7 @@ function FilmDetail({ backPage, sharedEntering }) {
       <p className="film-player__note">点击播放 · 建议开启声音，全屏观看<span>完整短片 / 16:9</span></p>
       <div className="film-alternatives">
         <div><span>两种方式，观看同一支短片。</span><p>当前为省流视频 · 约 5.8 MB。也可以打开 HTML 动画版，横屏观看。</p></div>
-        <a className="film-html-link" href={FILM_HTML_URL}>HTML 动画版 <span aria-hidden="true">↗</span></a>
+        <a className="film-html-link" href={FILM_HTML_URL}><KineticLabel>HTML 动画版</KineticLabel> <span aria-hidden="true">↗</span></a>
         <a className="text-link" href={FILM_URL}>直接打开视频 <span aria-hidden="true">↗</span></a>
       </div>
       {playbackError && <p className="film-error" role="alert">视频暂时无法加载，请尝试上方的 HTML 动画版，或直接打开视频。</p>}
@@ -545,7 +557,7 @@ function FilmDetail({ backPage, sharedEntering }) {
         <p className="film-boundary">片中案例为虚构，图表用于概念示意。继续或离开，都需要结合当下的真实处境判断。</p>
         <div className="film-credits"><span>作品呈现 / 张刀宋 · 2026</span><span>内容参考 / <a href="https://doi.org/10.1016/0749-5978(85)90049-4" target="_blank" rel="noreferrer">Arkes &amp; Blumer, 1985 ↗</a> · <a href="https://doi.org/10.1007/s12144-016-9529-9" target="_blank" rel="noreferrer">Rego et al., 2018 ↗</a></span></div>
       </div>
-      <a className="next-work" href="#work-qingping"><span>NEXT PROJECT / 02</span><strong>张刀宋净化</strong><i aria-hidden="true">→</i></a>
+      <a className="next-work" href="#work-qingping"><span>NEXT PROJECT / 02</span><strong><KineticLabel>张刀宋净化</KineticLabel></strong><i aria-hidden="true">→</i></a>
     </section>
   );
 }
@@ -577,7 +589,7 @@ function SlicesView() {
               <div key={year}>
                 <strong>{year}</strong>
                 {months.map(({ month, entries }) => (
-                  <button key={month} type="button" onClick={() => {
+                  <button key={month} type="button" data-month-id={`ring-${year}-${month}`} onClick={() => {
                     document.getElementById(`ring-${year}-${month}`).scrollIntoView({ block: 'start' });
                   }}>{Number(month)} 月<span>{entries.length} 条</span></button>
                 ))}
@@ -735,7 +747,9 @@ function App() {
       cancelNavigationPlayback(active);
     };
     const clearTransition = () => {
-      main.querySelector('.is-tab-arriving, .is-work-arriving')?.classList.remove('is-tab-arriving', 'is-work-arriving');
+      shell.classList.remove('is-focal-flight');
+      main.querySelector('.is-tab-arriving, .is-work-arriving, .is-depth-reveal')
+        ?.classList.remove('is-tab-arriving', 'is-work-arriving', 'is-depth-reveal');
       maskAnimation.current?.cancel();
       maskAnimation.current = null;
       if (pendingRef.current) {
@@ -796,6 +810,7 @@ function App() {
       setPage(nextPage);
       setNavigation({ page: nextPage, focus: true, animate: animate && oldPage !== nextPage,
         work: isFromWork || isToWork, shared: !!pendingRef.current?.overlay, direction,
+        depthDir: enteringWork ? 'in' : returning ? 'out' : 'peer',
         restore: returning ? originRef.current.scroll : null });
     };
     const navigate = (nextPage, animate, direction) => {
@@ -838,6 +853,14 @@ function App() {
         active.committed = true;
         flushSync(() => navigate(nextPage, fallback && !direction && !active.canceled && motionAllowed(),
           active.canceled ? 0 : direction));
+        if (!fallback && !active.canceled && (effect.sound === 'tear' || effect.sound === 'shred')
+          && motionAllowed() && typeof maskRef.current?.animate === 'function') {
+          maskAnimation.current?.cancel();
+          maskAnimation.current = maskRef.current.animate([
+            { backdropFilter: 'blur(9px) saturate(1.06)', opacity: .88 },
+            { backdropFilter: 'blur(0px) saturate(1)', opacity: 0 }
+          ], { duration: 860, easing: 'cubic-bezier(.18, .74, .26, 1)' });
+        }
       };
       const finish = () => {
         if (activeNavigation !== active) return;
@@ -888,10 +911,16 @@ function App() {
       const active = activeRef.current;
       if (active && Math.abs(active.target.getBoundingClientRect().top - active.to.top) > 2) clearTransition();
     };
+    const onTouchMove = () => {
+      if (activeRef.current || maskAnimation.current || main.querySelector('.is-arriving, .is-work-arriving, .is-tab-arriving')) {
+        clearTransition();
+      }
+    };
     window.addEventListener('hashchange', onHashChange);
     window.addEventListener('resize', onResize);
     main.addEventListener('scroll', onScroll, { passive: true });
     main.addEventListener('wheel', clearTransition, { passive: true });
+    main.addEventListener('touchmove', onTouchMove, { passive: true });
     shell.addEventListener('click', onClick);
     document.addEventListener('visibilitychange', onVisibilityChange);
     reducedMotion.addEventListener('change', onMotionChange);
@@ -905,6 +934,7 @@ function App() {
       window.removeEventListener('resize', onResize);
       main.removeEventListener('scroll', onScroll);
       main.removeEventListener('wheel', clearTransition);
+      main.removeEventListener('touchmove', onTouchMove);
       shell.removeEventListener('click', onClick);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       reducedMotion.removeEventListener('change', onMotionChange);
@@ -918,6 +948,7 @@ function App() {
 
   useLayoutEffect(() => {
     const main = mainRef.current;
+    const shell = main.closest('.app-shell');
     const section = main.querySelector(`[data-view="${navigation.page}"]`);
     if (!section) return;
     main.scrollTop = navigation.restore ?? section.offsetTop;
@@ -932,14 +963,15 @@ function App() {
     const playArrival = () => {
       if (!navigation.animate || navigation.direction) return;
       if (navigation.work) {
+        section.dataset.depth = navigation.depthDir || 'in';
         section.classList.add('is-work-arriving');
         return;
       }
       section.classList.add('is-arriving');
       if (typeof maskRef.current.animate === 'function') {
         maskAnimation.current = maskRef.current.animate([
-          { backdropFilter: 'blur(10px)', opacity: 1 },
-          { backdropFilter: 'blur(0px)', opacity: 0 }
+          { backdropFilter: 'blur(12px) saturate(1.06)', opacity: 1 },
+          { backdropFilter: 'blur(0px) saturate(1)', opacity: 0 }
         ], { duration: 620, easing: 'cubic-bezier(.2, .65, .3, 1)' });
       }
     };
@@ -950,10 +982,12 @@ function App() {
       if (!target || !visualInViewport(target)) return playArrival();
       const active = playLogicPreview(pending.preview, target, main);
       if (!active) return playArrival();
+      shell?.classList.add('is-focal-flight');
       activeRef.current = active;
       active.animation.onfinish = () => {
         if (activeRef.current !== active) return;
         activeRef.current = null;
+        shell?.classList.remove('is-focal-flight');
         active.cleanup();
       };
       return;
@@ -965,8 +999,10 @@ function App() {
     const to = target.getBoundingClientRect();
     const targetStyle = getComputedStyle(target);
     target.classList.add('work-visual--hidden');
+    shell?.classList.add('is-focal-flight');
     const animations = [];
     const cleanup = () => {
+      shell?.classList.remove('is-focal-flight');
       pending.overlay.remove();
       target.classList.remove('work-visual--hidden');
       for (const animation of animations) animation.cancel();
@@ -996,8 +1032,10 @@ function App() {
         { visibility: 'visible', offset: 1 }
       ], timing));
       animations.push(overlay.animate([
-        { opacity: 1, offset: 0 }, { opacity: 1, offset: handoff, easing: 'ease-in-out' },
-        { opacity: 0, offset: 1 }
+        { opacity: 1, boxShadow: '0 10px 28px rgba(0, 0, 0, .18)', offset: 0 },
+        { opacity: 1, boxShadow: '0 34px 72px rgba(0, 0, 0, .38)', offset: .42 },
+        { opacity: 1, boxShadow: '0 14px 32px rgba(0, 0, 0, .20)', offset: handoff, easing: 'ease-in-out' },
+        { opacity: 0, boxShadow: '0 10px 24px rgba(0, 0, 0, .14)', offset: 1 }
       ], timing));
     } catch {
       cleanup();
@@ -1024,8 +1062,14 @@ function App() {
       if (document.hidden) return;
       const height = main.clientHeight;
       const progress = main.scrollTop / Math.max(1, main.scrollHeight - height);
+      const stage = main.parentElement;
+      if (stage) {
+        stage.dataset.scrolled = main.scrollTop > 18 ? 'true' : 'false';
+        stage.dataset.canScrollMore = main.scrollTop + height < main.scrollHeight - 24 ? 'true' : 'false';
+      }
       shell.style.setProperty('--journey', progress);
       shell.style.setProperty('--depth', motion.matches ? '0px' : `${progress * -320}px`);
+      if (!isDetail) syncActiveTimelineMonth(main);
       let current = sections[0];
       for (const section of sections) {
         const top = section.offsetTop - main.scrollTop;
@@ -1065,10 +1109,18 @@ function App() {
     };
   }, [isDetail, navigation.page]);
 
+  useEffect(() => {
+    const main = mainRef.current;
+    const shell = main.closest('.app-shell');
+    return attachEditorialMotion(shell, main);
+  }, []);
+
+  useEffect(() => observeScrollReveals(mainRef.current, navigation.page), [isDetail, navigation.page]);
+
   const hasRetainedArchive = isDetail && originRef.current?.workId === navigation.page;
   const sharedPage = navigation.shared && navigation.page;
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-page={page} data-chapter={chapterFor(page)}>
       <a className="skip-link" href="#main-content" onClick={(event) => {
         event.preventDefault();
         mainRef.current.focus({ preventScroll: true });
@@ -1089,9 +1141,13 @@ function App() {
               sharedEntering={sharedPage === navigation.page} />
           )}
         </main>
+        <div className="stage-veil stage-veil--top" aria-hidden="true" />
+        <div className="stage-veil stage-veil--bottom" aria-hidden="true" />
         <div ref={maskRef} className="chapter-mask" aria-hidden="true" />
       </div>
       <div className="reading-progress" aria-hidden="true" />
+      <SwarmCursor />
+      <BrandArrival />
     </div>
   );
 }

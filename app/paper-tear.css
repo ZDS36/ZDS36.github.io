@@ -2,7 +2,8 @@
   transition: transform 650ms cubic-bezier(.22, .68, .3, 1);
 }
 .paper-tear, .paper-sheet, .paper-edge { position: absolute; inset: 0; }
-.paper-tear { z-index: 22; pointer-events: none; }
+.paper-tear { z-index: 22; pointer-events: none; filter: drop-shadow(0 18px 32px rgba(0, 0, 0, .28)); }
+:root[data-theme="light"] .paper-tear { filter: drop-shadow(0 14px 26px rgba(34, 41, 29, .14)); }
 .paper-sheet {
   display: grid;
   grid-template-rows: minmax(0, 1fr);

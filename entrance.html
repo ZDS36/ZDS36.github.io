@@ -201,14 +201,74 @@ h1 {
 .site-loader { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 .loader-gather, .loader-wordmark { position: absolute; inset: 0; }
 .loader-title, .loader-brand { position: absolute; margin: 0; width: max-content; }
-.loader-title { padding-inline-end: 0; }
+.loader-title { padding-inline-end: 0; will-change: transform, filter, opacity; }
 .loader-brand { transform-origin: left top; }
+.loader-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(72vmin, 420px);
+  height: min(72vmin, 420px);
+  transform: translate(-50%, -50%);
+  color: #d2ea9b;
+  pointer-events: none;
+  opacity: 0;
+}
+.loader-sub {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  margin: 0;
+  color: var(--muted);
+  font: 11px/1.5 var(--mono);
+  letter-spacing: .24em;
+  text-align: center;
+  opacity: 0;
+}
+.loader-telemetry {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(32px, 7svh, 64px);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(220px, 60vw);
+  font: 11px/1.2 var(--mono);
+  letter-spacing: .16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  opacity: 0;
+}
+.loader-telemetry__row {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+.loader-telemetry__value { color: #d2ea9b; font-weight: 600; }
+.loader-telemetry__track {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  background: rgba(210, 234, 155, .16);
+  overflow: hidden;
+}
+.loader-telemetry__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--accent), #d2ea9b);
+  transform-origin: left;
+  transform: scaleX(0);
+}
 .loader-half {
   position: absolute;
   inset: 0 0 auto;
   height: 50%;
   overflow: hidden;
-  background: var(--ground);
+  background: #121713;
 }
 .loader-half--bottom { inset: 50% 0 auto; }
 .loader-half--bottom .loader-wordmark { top: -100%; bottom: auto; height: 200%; }
@@ -219,7 +279,8 @@ h1 {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background: linear-gradient(90deg, transparent, var(--accent) 28%, #d2ea9b 50%, var(--accent) 72%, transparent);
+  box-shadow: 0 0 18px rgba(210, 234, 155, .55);
   opacity: 0;
 }
 .foot { min-height: 61px; }
@@ -995,13 +1056,44 @@ h1 {
   function makeLockup() {
     const wordmark = document.createElement('div')
     wordmark.className = 'loader-wordmark'
+
+    const reticle = svgNode('svg', {class: 'loader-reticle', viewBox: '0 0 400 400', fill: 'none'})
+    const outerGroup = svgNode('g', {style: 'transform-origin: 200px 200px'})
+    outerGroup.append(
+      svgNode('circle', {cx: '200', cy: '200', r: '182', stroke: 'currentColor', 'stroke-opacity': '.18', 'stroke-width': '1', 'stroke-dasharray': '3 11'}),
+      svgNode('line', {x1: '200', y1: '6', x2: '200', y2: '26', stroke: 'currentColor', 'stroke-opacity': '.42', 'stroke-width': '1'}),
+      svgNode('line', {x1: '200', y1: '374', x2: '200', y2: '394', stroke: 'currentColor', 'stroke-opacity': '.42', 'stroke-width': '1'}),
+      svgNode('line', {x1: '6', y1: '200', x2: '26', y2: '200', stroke: 'currentColor', 'stroke-opacity': '.42', 'stroke-width': '1'}),
+      svgNode('line', {x1: '374', y1: '200', x2: '394', y2: '200', stroke: 'currentColor', 'stroke-opacity': '.42', 'stroke-width': '1'})
+    )
+    const innerGroup = svgNode('g', {style: 'transform-origin: 200px 200px'})
+    innerGroup.append(
+      svgNode('circle', {cx: '200', cy: '200', r: '132', stroke: '#f4cf99', 'stroke-opacity': '.24', 'stroke-width': '1'}),
+      svgNode('circle', {cx: '293', cy: '107', r: '2.5', fill: '#d2ea9b', 'fill-opacity': '.75'}),
+      svgNode('circle', {cx: '107', cy: '293', r: '2', fill: '#f4cf99', 'fill-opacity': '.6'})
+    )
+    const starGroup = svgNode('g', {style: 'transform-origin: 200px 200px'})
+    starGroup.append(
+      svgNode('path', {d: 'M200 184v32M184 200h32M188.7 188.7l22.6 22.6M188.7 211.3l22.6-22.6', stroke: 'currentColor', 'stroke-opacity': '.28', 'stroke-width': '1.25'})
+    )
+    reticle.append(outerGroup, innerGroup, starGroup)
+
     const name = title.cloneNode(true)
     name.removeAttribute('id')
     name.className = 'loader-title'
     const mark = brand.cloneNode(true)
     mark.className = 'signature loader-brand'
-    wordmark.append(name, mark)
-    return {wordmark, name, mark}
+
+    const sub = document.createElement('p')
+    sub.className = 'loader-sub'
+    sub.textContent = 'BETWEEN STATES · OPTICAL CALIBRATION'
+
+    const telemetry = document.createElement('div')
+    telemetry.className = 'loader-telemetry'
+    telemetry.innerHTML = '<div class="loader-telemetry__row"><span class="loader-telemetry__label">OPTICAL FOCUS</span><span class="loader-telemetry__value">00</span></div><div class="loader-telemetry__track"><span class="loader-telemetry__fill"></span></div>'
+
+    wordmark.append(reticle, name, mark, sub, telemetry)
+    return {wordmark, name, mark, reticle, outerGroup, innerGroup, starGroup, sub, telemetry}
   }
 
   function brandPath(from, to) {
@@ -1016,11 +1108,14 @@ h1 {
     })
   }
 
-  async function gather() {
+  async function gather(homeReadyPromise) {
     const from = title.getBoundingClientRect()
     const markFrom = brand.getBoundingClientRect()
     const initialSize = getComputedStyle(title).fontSize
-    const {wordmark, name, mark} = makeLockup()
+    const {wordmark, name, mark, reticle, outerGroup, innerGroup, starGroup, sub, telemetry} = makeLockup()
+    const counterValue = telemetry.querySelector('.loader-telemetry__value')
+    const counterLabel = telemetry.querySelector('.loader-telemetry__label')
+    const progressFill = telemetry.querySelector('.loader-telemetry__fill')
     wordmark.classList.add('loader-gather')
     loader.replaceChildren(wordmark)
     loader.hidden = false
@@ -1029,19 +1124,84 @@ h1 {
     const titleX = (loader.clientWidth - name.offsetWidth) / 2
     const titleY = (loader.clientHeight - name.offsetHeight) / 2
     Object.assign(name.style, {left: titleX + 'px', top: titleY + 'px'})
-    const markFrames = brandPath(markFrom, {x: titleX + 4, y: titleY - 26})
+    sub.style.top = (titleY + name.offsetHeight + 16) + 'px'
+    const markFrames = brandPath(markFrom, {x: titleX + 4, y: titleY - 30})
     Object.assign(mark.style, {left: '0', top: '0', transform: markFrames.at(-1).transform})
     title.style.visibility = 'hidden'
     brand.style.visibility = 'hidden'
-    wordmark.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--ground')
-    const motion = {duration: 820, easing: ease}
+    wordmark.style.backgroundColor = '#121713'
+
+    let targetProgress = 88
+    let homeReady = false
+    let settleStarted = 0
+    homeReadyPromise.then(() => { homeReady = true; targetProgress = 100 }, () => {})
+
+    let displayed = 0
+    let meterDone = false
+    const meterPromise = new Promise(resolve => {
+      let last = performance.now()
+      function step(now) {
+        const dt = Math.min(48, now - last)
+        last = now
+        const rate = homeReady ? .018 : .0048
+        displayed += (targetProgress - displayed) * (1 - Math.exp(-dt * rate))
+        const clamped = Math.min(100, Math.round(displayed))
+        counterValue.textContent = String(clamped).padStart(2, '0')
+        progressFill.style.transform = 'scaleX(' + (Math.min(100, displayed) / 100).toFixed(3) + ')'
+        if (homeReady && displayed >= 99.4) {
+          if (!settleStarted) settleStarted = now
+          counterValue.textContent = '100'
+          counterLabel.textContent = 'LOCKED'
+          progressFill.style.transform = 'scaleX(1)'
+          if (!meterDone && now - settleStarted >= 90) {
+            meterDone = true
+            resolve()
+            return
+          }
+        }
+        requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    })
+
+    const motion = {duration: 840, easing: ease, fill: 'forwards'}
     await Promise.all([
-      wordmark.animate([{backgroundColor: 'transparent'}, {backgroundColor: '#0c1113cc', offset: .54}, {backgroundColor: '#0c1113'}], motion).finished,
-      name.animate([
-        {left: from.left + 'px', top: from.top + 'px', fontSize: initialSize},
-        {left: name.style.left, top: name.style.top, fontSize: name.style.fontSize}
+      wordmark.animate([
+        {backgroundColor: 'transparent'},
+        {backgroundColor: '#121713d6', offset: .52},
+        {backgroundColor: '#121713'}
       ], motion).finished,
-      mark.animate(markFrames, motion).finished
+      name.animate([
+        {left: from.left + 'px', top: from.top + 'px', fontSize: initialSize, letterSpacing: '.06em', filter: 'blur(7px)'},
+        {left: name.style.left, top: name.style.top, fontSize: name.style.fontSize, letterSpacing: '-.025em', filter: 'blur(0px)'}
+      ], motion).finished,
+      mark.animate(markFrames, motion).finished,
+      reticle.animate([
+        {opacity: 0, transform: 'translate(-50%, -50%) scale(.88)'},
+        {opacity: 1, transform: 'translate(-50%, -50%) scale(1)'}
+      ], {duration: 780, delay: 110, easing: ease, fill: 'forwards'}).finished,
+      outerGroup.animate([
+        {transform: 'rotate(-42deg)'},
+        {transform: 'rotate(0deg)'}
+      ], {duration: 900, easing: ease, fill: 'forwards'}).finished,
+      innerGroup.animate([
+        {transform: 'rotate(54deg)'},
+        {transform: 'rotate(0deg)'}
+      ], {duration: 920, easing: ease, fill: 'forwards'}).finished,
+      starGroup.animate([
+        {transform: 'rotate(-28deg) scale(.82)'},
+        {transform: 'rotate(0deg) scale(1)'}
+      ], {duration: 820, delay: 90, easing: ease, fill: 'forwards'}).finished,
+      sub.animate([
+        {opacity: 0, transform: 'translateX(-50%) translateY(8px)', filter: 'blur(4px)'},
+        {opacity: 1, transform: 'translateX(-50%) translateY(0)', filter: 'blur(0px)'}
+      ], {duration: 540, delay: 260, easing: ease, fill: 'forwards'}).finished,
+      telemetry.animate([
+        {opacity: 0, transform: 'translateX(-50%) translateY(8px)'},
+        {opacity: 1, transform: 'translateX(-50%) translateY(0)'}
+      ], {duration: 420, delay: 140, easing: ease, fill: 'forwards'}).finished,
+      homeReadyPromise,
+      meterPromise
     ])
     return wordmark
   }
@@ -1061,13 +1221,21 @@ h1 {
     frame.dispatchEvent(new Event('entrance:opening'))
     seam.animate([
       {opacity: 0, transform: 'scaleX(0)'},
-      {opacity: .68, transform: 'scaleX(1)', offset: .53},
+      {opacity: .92, transform: 'scaleX(1)', offset: .5},
       {opacity: 0, transform: 'scaleX(1)'}
-    ], {duration: 480, easing: ease})
-    await Promise.all([top, bottom].map((half, index) => half.animate([
-      {transform: 'translateY(0)'},
-      {transform: 'translateY(' + (index ? 101 : -101) + '%)'}
-    ], {duration: 700, delay: 155, fill: 'forwards', easing: 'cubic-bezier(.62,.04,.24,1)'}).finished))
+    ], {duration: 490, easing: ease})
+    const halves = [top, bottom]
+    const depthTweens = halves.map(half => half.firstElementChild.animate([
+      {transform: 'scale(1)', filter: 'blur(0px)', opacity: 1},
+      {transform: 'scale(.965)', filter: 'blur(3.5px)', opacity: .68}
+    ], {duration: 680, delay: 145, fill: 'forwards', easing: 'cubic-bezier(.52,.08,.24,1)'}).finished)
+    await Promise.all([
+      ...halves.map((half, index) => half.animate([
+        {transform: 'translateY(0)'},
+        {transform: 'translateY(' + (index ? 102 : -102) + '%)'}
+      ], {duration: 720, delay: 155, fill: 'forwards', easing: 'cubic-bezier(.62,.04,.24,1)'}).finished),
+      ...depthTweens
+    ])
   }
 
   link.addEventListener('click', async event => {
@@ -1077,9 +1245,10 @@ h1 {
     entering = true
     document.body.classList.add('handoff')
     link.setAttribute('aria-busy', 'true')
-    document.querySelector('#status').textContent = '正在加载网站'
+    document.querySelector('#status').textContent = '光学校准中'
     try {
-      const [, wordmark] = await Promise.all([waitForHome(), reduced.matches ? null : gather()])
+      const homeReady = waitForHome()
+      const wordmark = reduced.matches ? (await homeReady, null) : await gather(homeReady)
       if (wordmark && !reduced.matches) await open(wordmark)
       frame.dispatchEvent(new Event('entrance:entered'))
     } catch {

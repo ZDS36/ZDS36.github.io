@@ -59,10 +59,10 @@
 }
 @keyframes ink-dissolve {
   0%, 56% { opacity: 1; }
-  0% { filter: grayscale(0); }
-  18%, 100% { filter: grayscale(1); }
-  80% { opacity: .38; }
-  100% { opacity: 0; }
+  0% { filter: grayscale(0) blur(0px); transform: scale(1); }
+  18% { filter: grayscale(1) blur(2px); }
+  80% { opacity: .38; filter: grayscale(1) blur(3.5px); transform: scale(1.016); }
+  100% { opacity: 0; filter: grayscale(1) blur(4px); transform: scale(1.022); }
 }
 @keyframes ink-thin {
   0%, 100% { opacity: 0; }

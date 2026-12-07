@@ -70,17 +70,17 @@
           resumeHome();
           const animations = [];
           if (animate && !motion.matches && location.hash === '#top' && typeof root.animate === 'function') {
-            const options = {duration: 480, fill: 'backwards', easing: 'cubic-bezier(.22,.65,.26,1)'};
-            const assemble = (selector, start) => {
+            const options = {duration: 540, fill: 'backwards', easing: 'cubic-bezier(.2,.72,.24,1)'};
+            const assemble = (selector, start, step) => {
               root.querySelectorAll(selector).forEach((node, index) => {
                 animations.push(node.animate([
-                  {opacity: 0, translate: '0 18px'},
-                  {opacity: 1, translate: '0 0'}
-                ], {...options, delay: start + index * 80}));
+                  {opacity: 0, translate: '0 16px', scale: '0.978', filter: 'blur(6px)'},
+                  {opacity: 1, translate: '0 0', scale: '1', filter: 'blur(0px)'}
+                ], {...options, delay: start + index * step}));
               });
             };
-            assemble('.brand, .primary-nav a, .primary-nav__indicator, .header-actions', 65);
-            assemble('.home > .home__status, .home__intro > *, .home > .featured-work, .home > .home__foot', 490);
+            assemble('.brand, .primary-nav a, .primary-nav__indicator, .header-actions', 65, 76);
+            assemble('.home > .home__status, .home__intro > *, .home > .featured-work, .home > .home__foot', 465, 72);
           }
           delete root.dataset.entrance;
           root.inert = false;
@@ -117,6 +117,6 @@
         document.body.append(frame);
       })();
     </script>
-    <noscript>此网站需要启用 JavaScript 才能显示 React 页面。</noscript>
+    <noscript>此网站需要启用 JavaScript 才能显示 React 页面。</noscript>
   </body>
 </html>
