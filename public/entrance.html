@@ -1035,7 +1035,14 @@ h1 {
   const brand = document.querySelector('.signature')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const ease = 'cubic-bezier(.22,.75,.24,1)'
+  const svgNS = 'http://www.w3.org/2000/svg'
   let entering = false
+
+  function svgNode(name, attrs) {
+    const element = document.createElementNS(svgNS, name)
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value)
+    return element
+  }
 
   function waitForHome() {
     if ('ready' in frame.dataset) return Promise.resolve()
@@ -1203,6 +1210,14 @@ h1 {
       homeReadyPromise,
       meterPromise
     ])
+    Object.assign(wordmark.style, {backgroundColor: '#121713'})
+    Object.assign(name.style, {letterSpacing: '-.025em', filter: 'blur(0px)'})
+    Object.assign(reticle.style, {opacity: '1', transform: 'translate(-50%, -50%) scale(1)'})
+    outerGroup.style.transform = 'rotate(0deg)'
+    innerGroup.style.transform = 'rotate(0deg)'
+    starGroup.style.transform = 'rotate(0deg) scale(1)'
+    Object.assign(sub.style, {opacity: '1', transform: 'translateX(-50%) translateY(0)', filter: 'blur(0px)'})
+    Object.assign(telemetry.style, {opacity: '1', transform: 'translateX(-50%) translateY(0)'})
     return wordmark
   }
 
